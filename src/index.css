@@ -117,6 +117,26 @@
   box-shadow: 0 18px 40px -26px rgba(8, 17, 41, 0.85);
 }
 
+/* Hero background photo: the illuminated tree sits in the middle of the banner,
+   with a veil that keeps the headline and seller panel readable on top. */
+.xmas-hero-photo {
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.xmas-hero-veil {
+  background: linear-gradient(90deg, rgba(8, 17, 41, 0.95) 0%, rgba(8, 17, 41, 0.82) 34%, rgba(8, 17, 41, 0.35) 62%, rgba(8, 17, 41, 0.05) 100%);
+}
+
+@media (max-width: 767px) {
+  .xmas-hero-photo {
+    object-position: 50% 38%;
+  }
+  .xmas-hero-veil {
+    background: linear-gradient(90deg, rgba(8, 17, 41, 0.82) 0%, rgba(8, 17, 41, 0.6) 45%, rgba(8, 17, 41, 0.3) 100%);
+  }
+}
+
 .xmas-gold { color: #f2d27a; }
 
 .xmas-eyebrow {

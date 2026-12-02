@@ -14,7 +14,7 @@ const CATEGORIES = [
   "Electronics", "Fashion", "Home & Garden", "Sports", "Toys", "Motors",
   "Books", "Music", "Collectibles", "Health & Beauty", "Pet Supplies", "Other"];
 
-const CHRISTMAS_HERO_IMAGE = "https://media.base44.com/images/public/69cdac0e3dd4898d79118860/1a0cb2425e8f7dd5c7a7048b1ff06bf3_generated_image.png";
+const CHRISTMAS_HERO_IMAGE = "https://media.base44.com/images/public/69cdac0e3dd4898d79118860/1bcb673fd646857f2bd9968ef1a8a74a_generated_image.png";
 
 
 export default function Home() {
@@ -157,11 +157,8 @@ export default function Home() {
           src={CHRISTMAS_HERO_IMAGE}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 hidden h-full w-[46%] object-cover opacity-90 md:block"
-          style={{
-            maskImage: "linear-gradient(to right, transparent 0%, black 40%)",
-            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 40%)"
-          }} />
+          className="xmas-hero-photo pointer-events-none absolute inset-0 h-full w-full" />
+        <div className="xmas-hero-veil pointer-events-none absolute inset-0" aria-hidden="true" />
 
         <div className="relative flex items-start gap-3 px-5 pb-6 pt-8 md:block md:p-10">
           <div className="min-w-0">
