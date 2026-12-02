@@ -71,7 +71,11 @@ export default async function(req) {
     const signatureHeader = req.headers.get("x-ebay-signature");
     const verification = await verifyEbaySignature(cfg, rawBody, signatureHeader);
     if (!verification.ok) {
-      console.warn("eBay webhook rejected:", verification.reason);
+      console.warn("eBay webhook rejected:", verification.reason, {
+        kid: verification.kid || null,
+        digest: verification.digest || null,
+        environment: cfg.environment
+      });
       return Response.json({ error: "invalid_signature", reason: verification.reason }, { status: 412 });
     }
 

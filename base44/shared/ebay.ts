@@ -242,6 +242,42 @@ async function fetchPublicKey(cfg, kid) {
   return data;
 }
 
+// eBay signs notifications with ECDSA/SHA-1 and encodes the signature as ASN.1
+// DER — that is exactly what eBay's official listener SDK verifies
+// (crypto.createVerify('ssl3-sha1').verify(key, signature, 'base64')).
+// WebCrypto's ECDSA verify expects the raw 64-byte r||s pair instead, so a DER
+// signature has to be converted first or every notification fails as a mismatch.
+function toRawEcdsaSignature(der) {
+  if (der.length === 64) return der; // already raw r||s
+  let i = 0;
+  if (der[i++] !== 0x30) return null; // SEQUENCE
+  let seqLen = der[i++];
+  if (seqLen & 0x80) {
+    const n = seqLen & 0x7f;
+    seqLen = 0;
+    for (let k = 0; k < n; k++) seqLen = (seqLen << 8) | der[i++];
+  }
+  const raw = new Uint8Array(64);
+  for (const offset of [0, 32]) {
+    if (der[i++] !== 0x02) return null; // INTEGER
+    let intLen = der[i++];
+    if (intLen & 0x80) {
+      const n = intLen & 0x7f;
+      intLen = 0;
+      for (let k = 0; k < n; k++) intLen = (intLen << 8) | der[i++];
+    }
+    const start = i;
+    i += intLen;
+    if (start + intLen > der.length) return null;
+    let vStart = start;
+    let vLen = intLen;
+    while (vLen > 32 && der[vStart] === 0x00) { vStart++; vLen--; }
+    if (vLen > 32) return null;
+    raw.set(der.subarray(vStart, vStart + vLen), offset + (32 - vLen));
+  }
+  return raw;
+}
+
 export async function verifyEbaySignature(cfg, rawBody, signatureHeader) {
   if (!signatureHeader) return { ok: false, reason: "missing_signature" };
   let sig;
@@ -283,15 +319,18 @@ export async function verifyEbaySignature(cfg, rawBody, signatureHeader) {
     return { ok: false, reason: "key_import_failed" };
   }
 
-  const sigBytes = Uint8Array.from(atob(sig.signature), (c) => c.charCodeAt(0));
+  const sigBytes = toRawEcdsaSignature(
+    Uint8Array.from(atob(sig.signature), (c) => c.charCodeAt(0))
+  );
+  if (!sigBytes) return { ok: false, reason: "malformed_signature", kid };
   const bodyBytes = new TextEncoder().encode(canonicalBody);
   try {
     const valid = await crypto.subtle.verify(
       { name: "ECDSA", hash }, cryptoKey, sigBytes, bodyBytes
     );
-    return { ok: valid, reason: valid ? "ok" : "signature_mismatch" };
+    return { ok: valid, reason: valid ? "ok" : "signature_mismatch", kid, digest };
   } catch (e) {
-    return { ok: false, reason: "verify_error" };
+    return { ok: false, reason: "verify_error", kid, digest };
   }
 }
 
