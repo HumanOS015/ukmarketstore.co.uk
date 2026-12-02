@@ -4,14 +4,17 @@ import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import ProductCard from "../components/ProductCard";
 import SearchBar from "../components/SearchBar";
 import SellPromoBanner from "../components/mobile/SellPromoBanner";
-import { Loader2, PackageOpen, AlertCircle, RefreshCw, Bell, X } from "lucide-react";
+import { Loader2, PackageOpen, AlertCircle, RefreshCw, Bell, X, Gift } from "lucide-react";
+import ChristmasSnow from "@/components/home/ChristmasSnow";
 import { toast } from "sonner";
 import { withTimeout } from "@/lib/withTimeout";
 import { Link } from "react-router-dom";
 
 const CATEGORIES = [
-"Electronics", "Fashion", "Home & Garden", "Sports", "Toys", "Motors",
-"Books", "Music", "Collectibles", "Health & Beauty", "Pet Supplies", "Other"];
+  "Electronics", "Fashion", "Home & Garden", "Sports", "Toys", "Motors",
+  "Books", "Music", "Collectibles", "Health & Beauty", "Pet Supplies", "Other"];
+
+const CHRISTMAS_HERO_IMAGE = "https://media.base44.com/images/public/69cdac0e3dd4898d79118860/1a0cb2425e8f7dd5c7a7048b1ff06bf3_generated_image.png";
 
 
 export default function Home() {
@@ -132,7 +135,8 @@ export default function Home() {
   };
 
   return (
-    <div ref={feedRef} className="max-w-7xl mx-auto px-4 md:pl-20 py-4">
+    <div ref={feedRef} className="relative isolate max-w-7xl mx-auto px-4 md:pl-20 py-4">
+      <ChristmasSnow />
       {/* Pull-to-refresh indicator */}
       <div
         className="flex items-center justify-center overflow-hidden"
@@ -148,20 +152,35 @@ export default function Home() {
       </div>
 
       {/* Hero */}
-      <div className="grid grid-cols-1 md:grid-cols-[1fr_auto] items-center gap-4 md:gap-6 mb-6">
-        <div className="flex items-start gap-3 md:block">
+      <section className="xmas-hero relative mb-6 overflow-hidden rounded-3xl">
+        <div className="xmas-lights pointer-events-none absolute inset-x-0 top-0 h-6" aria-hidden="true" />
+        <img
+          src={CHRISTMAS_HERO_IMAGE}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute right-0 top-0 hidden h-full w-[46%] object-cover opacity-90 md:block"
+          style={{
+            maskImage: "linear-gradient(to right, transparent 0%, black 40%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent 0%, black 40%)"
+          }} />
+
+        <div className="relative flex items-start gap-3 px-5 pb-6 pt-8 md:block md:p-10">
           <div className="min-w-0">
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-              Discover <span className="text-primary">UK</span> Deals
+            <span className="xmas-eyebrow inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] md:text-[11px]">
+              <Gift className="h-3 w-3" />
+              Christmas Deals
+            </span>
+            <h1 className="mt-3 text-2xl font-bold tracking-tight text-white md:text-4xl">
+              Discover <span className="xmas-gold">UK</span> Deals
             </h1>
-            <p className="text-muted-foreground mt-1 text-xs">
-              Buy & sell across the United Kingdom
+            <p className="xmas-hero-sub mt-1.5 text-xs md:text-sm">
+              Buy &amp; sell across the United Kingdom
             </p>
           </div>
           {/* Mobile-only compact seller promo, to the right of the heading */}
           <SellPromoBanner />
         </div>
-      </div>
+      </section>
 
       {/* Category chips */}
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-2 mb-4 -mx-4 px-4">
@@ -169,7 +188,7 @@ export default function Home() {
         <Link
           key={c}
           to={`/category/${encodeURIComponent(c)}`}
-          className="shrink-0 px-3 py-1.5 rounded-full bg-muted text-xs font-medium text-muted-foreground hover:bg-primary hover:text-primary-foreground transition-colors whitespace-nowrap">
+          className="xmas-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">
           
             {c}
           </Link>
@@ -209,7 +228,7 @@ export default function Home() {
       }
 
       {/* Results count + sort */}
-      <div className="flex items-center justify-between mb-4 gap-2">
+      <div className="xmas-bar flex items-center justify-between mb-3 gap-2 rounded-2xl px-3 py-2">
         <div className="flex items-center gap-2">
           <p className="text-xs text-muted-foreground">
             {sorted.length} {sorted.length === 1 ? "listing" : "listings"} found
@@ -234,14 +253,21 @@ export default function Home() {
           <button
             key={opt.key}
             onClick={() => setSortBy(opt.key)}
-            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
-            sortBy === opt.key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"}`
+            className={`xmas-sort px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${
+            sortBy === opt.key ? "xmas-sort-active" : ""}`
             }>
             
               {opt.label}
             </button>
           )}
         </div>
+      </div>
+
+      {/* Festive divider */}
+      <div className="mb-3 flex items-center gap-2" aria-hidden="true">
+        <span className="xmas-rule h-px flex-1" />
+        <Gift className="xmas-red h-3.5 w-3.5" />
+        <span className="xmas-rule h-px flex-1 rotate-180" />
       </div>
 
       {/* Grid */}

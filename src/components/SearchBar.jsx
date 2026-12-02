@@ -32,7 +32,7 @@ export default function SearchBar({ onSearch, onCategoryChange, searchValue, cat
             placeholder="Search UK listings..."
             value={searchValue}
             onChange={(e) => onSearch(e.target.value)}
-            className="pl-10 h-11 rounded-xl bg-card border-border"
+            className="xmas-field pl-10 h-11 rounded-xl"
           />
           {searchValue && (
             <button
@@ -46,7 +46,7 @@ export default function SearchBar({ onSearch, onCategoryChange, searchValue, cat
         <Button
           variant="outline"
           size="icon"
-          className="h-11 w-11 rounded-xl shrink-0"
+          className="xmas-icon-btn h-11 w-11 rounded-xl shrink-0"
           onClick={() => setShowFilters(!showFilters)}
         >
           <SlidersHorizontal className="w-4 h-4" />
@@ -60,7 +60,7 @@ export default function SearchBar({ onSearch, onCategoryChange, searchValue, cat
             onValueChange={onCategoryChange}
             options={CATEGORIES}
             placeholder="Category"
-            triggerClassName="h-10 rounded-xl bg-card"
+            triggerClassName="xmas-field h-10 rounded-xl"
           />
         </div>
       )}
