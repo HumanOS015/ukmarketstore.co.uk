@@ -4,6 +4,7 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import PriceTag from "@/components/PriceTag";
 import {
   Dialog,
   DialogContent,
@@ -420,9 +421,12 @@ export default function ProductDetail() {
         <div>
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-2xl font-bold tracking-tight">{product.title}</h1>
-            <p className="text-2xl font-bold text-primary whitespace-nowrap">
-              £{product.price?.toFixed(2)}
-            </p>
+            <PriceTag
+              price={product.price}
+              originalPrice={product.original_price}
+              size="lg"
+              className="justify-end shrink-0"
+            />
           </div>
 
           <div className="flex flex-wrap gap-2 mt-3">

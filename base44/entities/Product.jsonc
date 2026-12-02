@@ -12,7 +12,11 @@
     },
     "price": {
       "type": "number",
-      "description": "Price in GBP"
+      "description": "Current selling price in GBP (the amount the buyer actually pays)"
+    },
+    "original_price": {
+      "type": "number",
+      "description": "Price before discount, shown struck through next to the current price. Empty when the listing is not discounted."
     },
     "category": {
       "type": "string",

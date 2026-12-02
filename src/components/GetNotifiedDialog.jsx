@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Loader2, Bell, CheckCircle2, MailCheck, LogIn } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import PriceTag from "@/components/PriceTag";
 
 export default function GetNotifiedDialog({ open, onOpenChange, product }) {
   const [status, setStatus] = useState("idle"); // idle | submitting | success | already
@@ -151,9 +152,11 @@ export default function GetNotifiedDialog({ open, onOpenChange, product }) {
                 <div className="min-w-0">
                   <p className="text-sm font-medium truncate">{product.title}</p>
                   {product.price != null && (
-                    <p className="text-primary font-bold text-sm">
-                      £{product.price.toFixed(2)}
-                    </p>
+                    <PriceTag
+                      price={product.price}
+                      originalPrice={product.original_price}
+                      size="sm"
+                    />
                   )}
                 </div>
               </div>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Heart } from "lucide-react";
 import { useWishlist } from "@/lib/WishlistContext";
+import PriceTag from "@/components/PriceTag";
 
 export default function ProductCard({ product }) {
   const { isSaved, toggle } = useWishlist();
@@ -43,9 +44,11 @@ export default function ProductCard({ product }) {
       </div>
       <div className="p-3">
         <h3 className="font-semibold text-sm truncate">{product.title}</h3>
-        <p className="text-primary font-bold text-lg mt-0.5">
-          £{product.price?.toFixed(2)}
-        </p>
+        <PriceTag
+          price={product.price}
+          originalPrice={product.original_price}
+          className="mt-0.5"
+        />
       </div>
     </Link>
   );
