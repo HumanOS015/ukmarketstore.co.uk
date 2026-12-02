@@ -51,8 +51,17 @@ export default async function(req) {
     const reasonText = sanitizeText(reason, 1000);
     base44.asServiceRole.integrations.Core.SendEmail({
       to: "ukmarketstore@hotmail.com",
-      subject: `Dispute opened — ${title}`,
-      body: `A buyer has opened a dispute.\n\nItem: ${title}\nBuyer: ${order.buyer_email}\nSeller: ${order.seller_email}\nPrice: £${order.price}\nReason: ${reasonText}\n\nReview the order in the Admin panel.`,
+      template_name: "DisputeOpened",
+      category: "transactional",
+      variables: {
+        order_id: (order.id || "").slice(-8).toUpperCase(),
+        item_name: title,
+        buyer_email: order.buyer_email,
+        seller_email: order.seller_email,
+        item_price: `£${Number(order.price || 0).toFixed(2)}`,
+        reason: reasonText,
+        cta_url: "https://ukmarketstore.co.uk/admin",
+      },
     }).catch(() => {});
 
     return Response.json({ ok: true });

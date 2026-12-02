@@ -1,0 +1,42 @@
+{
+  "name": "Welcome Email",
+  "description": "Sends the branded welcome email the first time someone signs up for UKMarketstore.co.uk.",
+  "trigger": {
+    "config": {
+      "trigger_type": "app_user_auth",
+      "events": [
+        "signup"
+      ]
+    },
+    "condition": "${ .trigger.event_type == \"signup\" }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "welcome_email",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "send_welcome": {
+          "call": "send_email",
+          "with": {
+            "template_name": "Welcome",
+            "to": "${ .trigger.email }",
+            "description": "Greets a new signup and points them to the marketplace.",
+            "variables": {
+              "first_name": "${ (.trigger.full_name // \"\") | split(\" \") | .[0] // \"there\" }",
+              "cta_url": "https://ukmarketstore.co.uk"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Send welcome email",
+            "description": "Branded greeting on first sign-in"
+          }
+        }
+      }
+    ]
+  }
+}

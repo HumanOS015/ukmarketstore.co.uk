@@ -1,11 +1,10 @@
 import { createClientFromRequest } from 'npm:@base44/sdk@0.8.44';
 import { secrets } from 'base44:runtime';
-import { APP_URL } from "../../shared/stripe.ts";
 
-const BRAND = 'UKMarketStore';
+const SITE_URL = 'https://ukmarketstore.co.uk';
 
 // Seller-controlled strings (product title, tracking number) are interpolated into email
-// subjects and bodies. Strip HTML tags, angle brackets and line breaks so a malicious seller
+// templates. Strip HTML tags, angle brackets and line breaks so a malicious seller
 // can't inject deceptive links/HTML or manipulate the email structure via a product title or
 // tracking number. Cap length to keep notifications readable.
 const sanitizeText = (value, max = 200) => {
@@ -16,6 +15,8 @@ const sanitizeText = (value, max = 200) => {
     .trim();
   return s.length > max ? s.slice(0, max) + '…' : s;
 };
+
+const firstNameOf = (user) => ((user && user.full_name) || '').trim().split(/\s+/)[0] || 'there';
 
 // Internal notification function — called only by trusted backend functions (checkout
 // webhook, escrow release, refund, markShipped) which run server-side. Security: every
@@ -70,9 +71,18 @@ export default async function(req) {
     const price = typeof order.price === 'number' ? `£${order.price.toFixed(2)}` : '';
     const payout = typeof order.seller_payout === 'number' ? `£${order.seller_payout.toFixed(2)}` : '';
     const tracking = sanitizeText(order.tracking_number, 200);
+    const carrier = sanitizeText(order.carrier, 60);
+    const orderRef = (order.id || '').slice(-8).toUpperCase();
+    const orderUrl = `${SITE_URL}/order/${order.id}`;
+    const dashboardUrl = `${SITE_URL}/seller-dashboard`;
 
-    const send = (to, subject, text) =>
-      base44.asServiceRole.integrations.Core.SendEmail({ to, subject, body: text });
+    const send = (to, template_name, variables) =>
+      base44.asServiceRole.integrations.Core.SendEmail({
+        to,
+        template_name,
+        variables,
+        category: 'transactional',
+      });
 
     // buyer_email originates from the public, unauthenticated checkout endpoint, which
     // accepts any email without ownership verification. Only send buyer-facing emails to
@@ -80,22 +90,34 @@ export default async function(req) {
     // auth), so the public endpoint can't be used as an open email relay to arbitrary
     // addresses. Seller emails are unaffected (seller_email is the verified Stripe Connect
     // account holder). This mirrors the registered-user gating in abandonedCartReminder.
-    const isBuyerRegistered = !!(
+    const buyerUser = (
       await base44.asServiceRole.entities.User.filter({ email: order.buyer_email }, '-created_date', 1).catch(() => [])
     )[0];
-    const sendBuyer = (subject, text) =>
-      isBuyerRegistered ? send(order.buyer_email, subject, text) : Promise.resolve();
+    const sellerUser = (
+      await base44.asServiceRole.entities.User.filter({ email: order.seller_email }, '-created_date', 1).catch(() => [])
+    )[0];
+
+    const isBuyerRegistered = !!buyerUser;
+    const sendBuyer = (template_name, variables) =>
+      isBuyerRegistered ? send(order.buyer_email, template_name, variables) : Promise.resolve();
+
+    const item = { item_name: title, order_id: orderRef };
+    const buyer = { ...item, first_name: firstNameOf(buyerUser) };
+    const seller = { ...item, first_name: firstNameOf(sellerUser) };
 
     if (event === 'placed') {
-      await send(
-        order.seller_email,
-        `New order received — ${title}`,
-        `Hi,\n\nYou have a new order on ${BRAND}.\n\nItem: ${title}\nSale price: ${price}\n\nPlease log in to your Seller Dashboard to add a tracking number and dispatch the item within 3 business days.\n\nYour payment is held safely in escrow and will be released once the buyer confirms delivery (or automatically after 7 days).\n\n${BRAND}`
-      );
-      await sendBuyer(
-        `Order confirmed — ${title}`,
-        `Hi,\n\nThank you for your purchase on ${BRAND}.\n\nItem: ${title}\nPrice: ${price}\n\nYour payment is held securely in escrow while the seller dispatches your item. The seller will be paid when delivery is confirmed by the courier or when the platform's fallback release conditions are met.\n\n${BRAND}`
-      );
+      await send(order.seller_email, 'NewOrder', {
+        ...seller,
+        item_price: price,
+        payout_amount: payout,
+        cta_url: dashboardUrl,
+      });
+      await sendBuyer('OrderReceipt', {
+        ...buyer,
+        item_price: price,
+        total: price,
+        cta_url: orderUrl,
+      });
     } else if (event === 'shipped') {
       // Defense-in-depth dedup: even if a caller somehow presented the internal
       // token, the "Your order has shipped" email may only be sent once per order.
@@ -104,37 +126,40 @@ export default async function(req) {
       if (order.shipping_notified) {
         return Response.json({ error: 'Shipping notification already sent' }, { status: 409 });
       }
-      await sendBuyer(
-        `Your order has shipped — ${title}`,
-        `Hi,\n\nGood news — your item is on its way.\n\nItem: ${title}\nTracking: ${tracking}\n\nYour courier's tracking status will be used to confirm delivery. You can also report a problem from your Orders page if there is an issue.\n\n${BRAND}`
-      );
+      await sendBuyer('OrderShipped', {
+        ...buyer,
+        carrier: carrier || 'the courier',
+        tracking_number: tracking || 'not provided',
+        cta_url: orderUrl,
+      });
       await base44.asServiceRole.entities.Order.update(order.id, { shipping_notified: true });
     } else if (event === 'delivered') {
-      await send(
-        order.seller_email,
-        `Order delivered — ${title}`,
-        `Hi,\n\nThe courier has confirmed delivery of the order.\n\nItem: ${title}\nSale price: ${price}\n\nFunds (minus the 10% commission) are being released to your account.\n\n${BRAND}`
-      );
+      await send(order.seller_email, 'OrderDelivered', {
+        ...seller,
+        item_price: price,
+        payout_amount: payout,
+        cta_url: dashboardUrl,
+      });
     } else if (event === 'released') {
-      await send(
-        order.seller_email,
-        `Funds released — ${title}`,
-        `Hi,\n\nThe escrow funds for your sale have been released to your Stripe account.\n\nItem: ${title}\nAmount paid to you (90%): ${payout}\n\nThis will arrive in your bank account per your Stripe payout schedule.\n\n${BRAND}`
-      );
-      await sendBuyer(
-        `Delivery confirmed — ${title}`,
-        `Hi,\n\nThe courier has confirmed delivery of your order and the transaction is being completed.\n\nItem: ${title}\nThe seller has been paid and your transaction is complete.\n\nIf you have a moment, please leave a quick review of your seller so others can buy with confidence:\n${APP_URL}/orders\n\n${BRAND}`
-      );
+      await send(order.seller_email, 'PayoutReleased', {
+        ...seller,
+        payout_amount: payout,
+        cta_url: dashboardUrl,
+      });
+      await sendBuyer('DeliveryConfirmed', {
+        ...buyer,
+        cta_url: `${SITE_URL}/orders`,
+      });
     } else if (event === 'refunded') {
-      await sendBuyer(
-        `Refund issued — ${title}`,
-        `Hi,\n\nA refund of ${price} has been issued for your order.\n\nItem: ${title}\n\nThe funds will appear back on your card within 5–10 business days, depending on your bank.\n\n${BRAND}`
-      );
-      await send(
-        order.seller_email,
-        `Order refunded — ${title}`,
-        `Hi,\n\nThe order below has been refunded and the listing re-activated.\n\nItem: ${title}\n\nIf you already dispatched the item, please contact the courier to attempt recovery.\n\n${BRAND}`
-      );
+      await sendBuyer('RefundIssued', {
+        ...buyer,
+        refund_amount: price,
+        cta_url: `${SITE_URL}/orders`,
+      });
+      await send(order.seller_email, 'OrderRefunded', {
+        ...seller,
+        cta_url: dashboardUrl,
+      });
     }
 
     return Response.json({ ok: true });

@@ -40,10 +40,13 @@ export default async function(req) {
       return created <= oneHourAgo && created >= twoHoursAgo && o.buyer_email;
     });
     const uniqueEmails = [...new Set(candidates.map((o) => o.buyer_email))];
-    const registeredEmails = new Set<string>();
+    const firstNameByEmail = new Map<string, string>();
     for (const email of uniqueEmails) {
       const users = await base44.asServiceRole.entities.User.filter({ email }, "-created_date", 1).catch(() => []);
-      if (users.length > 0) registeredEmails.add(email);
+      if (users.length > 0) {
+        const name = ((users[0].full_name as string) || "").trim().split(/\s+/)[0];
+        firstNameByEmail.set(email, name || "there");
+      }
     }
 
     let reminded = 0;
@@ -52,12 +55,17 @@ export default async function(req) {
       const created = new Date(order.created_date).getTime();
       // One-shot reminder window: created 1–2h ago, only to registered (verified) buyers
       if (created <= oneHourAgo && created >= twoHoursAgo) {
-        if (!registeredEmails.has(order.buyer_email)) continue;
+        if (!firstNameByEmail.has(order.buyer_email)) continue;
         const title = sanitizeText(order.product_title, 200) || "this item";
         await base44.asServiceRole.integrations.Core.SendEmail({
           to: order.buyer_email,
-          subject: `Still interested in ${title}?`,
-          body: `Hi,\n\nYou started checkout for "${title}" on UKMarketStore but didn't complete payment. The item is still available — finish your purchase before someone else does:\n\n${APP_URL}/product/${order.product_id}\n\nUKMarketStore`,
+          template_name: "AbandonedCart",
+          variables: {
+            first_name: firstNameByEmail.get(order.buyer_email) || "there",
+            item_name: title,
+            item_price: typeof order.price === "number" ? `£${order.price.toFixed(2)}` : "",
+            cta_url: `https://ukmarketstore.co.uk/product/${order.product_id}`,
+          },
         }).catch(() => {});
         reminded++;
       }

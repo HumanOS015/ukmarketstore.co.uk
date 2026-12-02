@@ -46,13 +46,28 @@ export default async function(req) {
       if (matches.length === 0) continue;
 
       const top = matches.slice(0, 5);
-      const lines = top.map((p) => `- ${sanitizeText(p.title, 200)} - £${p.price}\n  ${APP_URL}/product/${p.id}`);
       const scope = cat ? cat.toLowerCase() : "listing";
       const queryLabel = q ? sanitizeText(s.query, 100) : "";
+      const users = await base44.asServiceRole.entities.User.filter({ email: s.buyer_email }, "-created_date", 1).catch(() => []);
+      const name = ((users[0]?.full_name as string) || "").trim().split(/\s+/)[0];
+
+      const variables: Record<string, string> = {
+        first_name: name || "there",
+        count: String(matches.length),
+        search_label: `${scope}${matches.length === 1 ? "" : "s"}${queryLabel ? ` matching "${queryLabel}"` : ""}`,
+        cta_url: "https://ukmarketstore.co.uk/search",
+      };
+      for (let i = 1; i <= 5; i++) {
+        const p = top[i - 1];
+        variables[`item_${i}_title`] = p ? sanitizeText(p.title, 80) : "";
+        variables[`item_${i}_price`] = p ? `£${p.price}` : "";
+        variables[`item_${i}_url`] = p ? `https://ukmarketstore.co.uk/product/${p.id}` : "https://ukmarketstore.co.uk/search";
+      }
+
       await base44.asServiceRole.integrations.Core.SendEmail({
         to: s.buyer_email,
-        subject: `${matches.length} new ${scope}${matches.length === 1 ? "" : "s"} on UKMarketStore${queryLabel ? ` matching "${queryLabel}"` : ""}`,
-        body: `Hi,\n\n${matches.length} new ${scope}${matches.length === 1 ? "" : "s"} ${queryLabel ? `matching "${queryLabel}" ` : ""}just listed on UKMarketStore.\n\n${lines.join("\n\n")}\n\nUKMarketStore`,
+        template_name: "SavedSearchDigest",
+        variables,
       }).catch(() => {});
 
       await base44.asServiceRole.entities.SavedSearch.update(s.id, { last_notified_date: now.toISOString() }).catch(() => {});
