@@ -96,14 +96,15 @@ export default function OrderDetail() {
   const submitReview = async () => {
     setSubmittingReview(true);
     try {
-      await base44.entities.Review.create({
-        order_id: order.id,
-        product_id: order.product_id,
-        seller_email: order.seller_email,
-        buyer_email: user.email,
+      const res = await base44.functions.invoke("submitReview", {
+        orderId: order.id,
         rating: reviewRating,
         comment: reviewComment.trim(),
       });
+      if (!res.data?.ok) {
+        toast.error(res.data?.error || "Couldn't submit review. Please try again.");
+        return;
+      }
       setAlreadyReviewed(true);
       setReviewOpen(false);
       toast.success("Review submitted!");

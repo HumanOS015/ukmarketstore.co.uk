@@ -197,14 +197,15 @@ export default function Orders() {
     if (!reviewOrder) return;
     setSubmittingReview(true);
     try {
-      await base44.entities.Review.create({
-        order_id: reviewOrder.id,
-        product_id: reviewOrder.product_id,
-        seller_email: reviewOrder.seller_email,
-        buyer_email: user.email,
+      const res = await base44.functions.invoke("submitReview", {
+        orderId: reviewOrder.id,
         rating: reviewRating,
         comment: reviewComment.trim(),
       });
+      if (!res.data?.ok) {
+        toast.error(res.data?.error || "Couldn't submit review. Please try again.");
+        return;
+      }
       setReviewedOrderIds((prev) => new Set([...prev, reviewOrder.id]));
       toast.success("Review submitted!");
       setReviewOrder(null);
