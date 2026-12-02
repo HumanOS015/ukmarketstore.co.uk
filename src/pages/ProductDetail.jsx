@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import PriceTag from "@/components/PriceTag";
+import { applyPageSeo, markNotFound, SITE_URL } from "@/lib/seo";
 import {
   Dialog,
   DialogContent,
@@ -287,6 +288,53 @@ export default function ProductDetail() {
     const label = [selectedSize, selectedColour].filter(Boolean).join(" · ");
     toast.success(`Added to basket${label ? ` · ${label}` : ""}`);
   };
+
+  // Per-listing SEO: title, description, social card and Product structured data,
+  // so each listing is indexable with its real price and availability.
+  useEffect(() => {
+    if (!product) return;
+    const price = Number(product.price) || 0;
+    const url = `${SITE_URL}/product/${product.id}`;
+    const description = (
+      product.description ||
+      `${product.condition || "Used"} ${product.category} for sale on UKMarketStore with tracked UK delivery and buyer protection.`
+    ).replace(/\s+/g, " ").slice(0, 160);
+
+    return applyPageSeo({
+      title: `${product.title} — £${price.toFixed(2)} | UKMarketStore`,
+      description,
+      canonicalUrl: url,
+      imageUrl: product.image_url,
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.title,
+        description,
+        image: [product.image_url, ...(product.additional_images || [])].filter(Boolean),
+        category: product.category,
+        itemCondition:
+          product.condition === "New"
+            ? "https://schema.org/NewCondition"
+            : "https://schema.org/UsedCondition",
+        offers: {
+          "@type": "Offer",
+          url,
+          price: price.toFixed(2),
+          priceCurrency: "GBP",
+          availability:
+            product.status === "active"
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+        },
+      },
+    });
+  }, [product]);
+
+  const listingMissing = !loading && !error && !product;
+  useEffect(() => {
+    if (!listingMissing) return;
+    return markNotFound();
+  }, [listingMissing]);
 
   if (loading) {
     return (

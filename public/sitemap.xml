@@ -11,29 +11,74 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ukmarketstore.co.uk/orders</loc>
-    <changefreq>daily</changefreq>
+    <loc>https://ukmarketstore.co.uk/categories</loc>
+    <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://ukmarketstore.co.uk/profile</loc>
-    <changefreq>weekly</changefreq>
+    <loc>https://ukmarketstore.co.uk/category/Electronics</loc>
+    <changefreq>daily</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Fashion</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Home%20%26%20Garden</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Sports</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Toys</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Motors</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Books</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Music</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Collectibles</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Health%20%26%20Beauty</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Pet%20Supplies</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://ukmarketstore.co.uk/category/Other</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://ukmarketstore.co.uk/buyer-protection</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/terms</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/seller-dashboard</loc>
-    <changefreq>daily</changefreq>
-    <priority>0.8</priority>
   </url>
   <url>
     <loc>https://ukmarketstore.co.uk/about</loc>
@@ -43,56 +88,21 @@
   <url>
     <loc>https://ukmarketstore.co.uk/contact</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.5</priority>
   </url>
   <url>
-    <loc>https://ukmarketstore.co.uk/buyer-protection-assistant</loc>
+    <loc>https://ukmarketstore.co.uk/returns</loc>
     <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
+    <priority>0.4</priority>
   </url>
   <url>
-    <loc>https://ukmarketstore.co.uk/product/6a98a32f6fd9cdcc62315a68</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://ukmarketstore.co.uk/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://ukmarketstore.co.uk/product/69d060fb5ba87237fba99f3d</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565ca7</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565cad</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565cac</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565caa</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565ca8</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565ca9</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://ukmarketstore.co.uk/product/69cdad131abf859be0565ca6</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.9</priority>
+    <loc>https://ukmarketstore.co.uk/privacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.3</priority>
   </url>
 </urlset>

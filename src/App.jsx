@@ -47,6 +47,7 @@ const OAuthConsent = lazy(lazyRetry(() => import("./pages/OAuthConsent")));
 const Onboarding = lazy(lazyRetry(() => import("./pages/Onboarding")));
 const OrderDetail = lazy(lazyRetry(() => import("./pages/OrderDetail")));
 const Basket = lazy(lazyRetry(() => import("./pages/Basket")));
+const Contact = lazy(lazyRetry(() => import("./pages/Contact")));
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
@@ -115,6 +116,7 @@ const AuthenticatedApp = () => {
         <Route path="/categories" element={<Categories />} />
         <Route path="/search" element={<MobileSearch />} />
         <Route path="/basket" element={<Basket />} />
+        <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<PageNotFound />} />
       </Route>
         <Route path="/welcome" element={<Suspense fallback={PageFallback}><Onboarding /></Suspense>} />

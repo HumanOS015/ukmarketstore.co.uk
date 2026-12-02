@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 import {
   ShoppingBag, Heart, MessageCircle, Bell, LayoutDashboard, User as UserIcon,
   Shield, RotateCcw, LifeBuoy, FileText, Lock, LogOut, ChevronRight, ShieldCheck,
-  Trash2, Sparkles, Settings,
+  Trash2, Sparkles, Settings, Mail,
 } from "lucide-react";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
@@ -28,6 +28,7 @@ const sections = [
   { to: "/buyer-protection", icon: Shield, label: "Buyer Protection" },
   { to: "/returns", icon: RotateCcw, label: "Returns & Cancellations" },
   { to: "/buyer-protection-assistant", icon: LifeBuoy, label: "Help & Support" },
+  { to: "/contact", icon: Mail, label: "Contact Us", desc: "Send us a message" },
   { to: "/terms", icon: FileText, label: "Terms" },
   { to: "/privacy", icon: Lock, label: "Privacy" },
 ];

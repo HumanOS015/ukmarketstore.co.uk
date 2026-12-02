@@ -3,11 +3,12 @@ import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, Trash2, Ban, CheckCircle, Shield, Users, Package, ShoppingBag, RotateCcw, BarChart3, Bell } from "lucide-react";
+import { Loader2, Trash2, Ban, CheckCircle, Shield, Users, Package, ShoppingBag, RotateCcw, BarChart3, Bell, Mail } from "lucide-react";
 import { toast } from "sonner";
 import moment from "moment";
 import AnalyticsTab from "@/components/admin/AnalyticsTab";
 import InventoryMonitor from "@/components/admin/InventoryMonitor";
+import ContactMessages from "@/components/admin/ContactMessages";
 import { ShieldCheck } from "lucide-react";
 
 export default function Admin() {
@@ -125,7 +126,7 @@ export default function Admin() {
         <h1 className="text-2xl font-bold">Admin Panel</h1>
       </div>
 
-      <div className="flex gap-2 mb-6">
+      <div className="flex flex-wrap gap-2 mb-6">
         <button
           onClick={() => setTab("listings")}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
@@ -170,6 +171,15 @@ export default function Admin() {
         >
           <Bell className="w-4 h-4" />
           Subscribers ({subscribers.length})
+        </button>
+        <button
+          onClick={() => setTab("messages")}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-medium transition-colors ${
+            tab === "messages" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+          }`}
+        >
+          <Mail className="w-4 h-4" />
+          Messages
         </button>
         <button
           onClick={() => setTab("inventory")}
@@ -257,6 +267,8 @@ export default function Admin() {
         </div>
       ) : tab === "analytics" ? (
         <AnalyticsTab orders={orders} products={products} users={users} />
+      ) : tab === "messages" ? (
+        <ContactMessages />
       ) : tab === "inventory" ? (
         <InventoryMonitor />
       ) : tab === "subscribers" ? (

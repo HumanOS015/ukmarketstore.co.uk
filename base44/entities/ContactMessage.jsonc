@@ -1,0 +1,61 @@
+{
+  "name": "ContactMessage",
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Name the visitor gave"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email the visitor wants a reply to. Private: admins only."
+    },
+    "subject": {
+      "type": "string",
+      "description": "What the message is about"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 4000,
+      "description": "Message body"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "read",
+        "replied"
+      ],
+      "enumColors": [
+        "blue",
+        "gray",
+        "green"
+      ],
+      "default": "new",
+      "description": "Where the message is in the admin inbox"
+    }
+  },
+  "required": [
+    "name",
+    "email",
+    "message"
+  ],
+  "rls": {
+    "create": {},
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
