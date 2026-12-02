@@ -28,12 +28,15 @@ export default async function(req) {
 
     const saved = await base44.asServiceRole.entities.Wishlist.filter({ product_id: productId }, "-created_date", 500);
 
+    // null/empty must read as "no value", not as 0.
+    const toNumber = (value) => (value === null || value === undefined || value === "" ? NaN : Number(value));
+
     // Only buyers whose saved price is above the current price, and who have not
     // already been told about this price (or a lower one).
     const candidates = saved.filter((w) => {
-      const savedPrice = Number(w.saved_price);
+      const savedPrice = toNumber(w.saved_price);
       if (!Number.isFinite(savedPrice) || savedPrice <= price) return false;
-      const notifiedPrice = Number(w.notified_price);
+      const notifiedPrice = toNumber(w.notified_price);
       return !(Number.isFinite(notifiedPrice) && notifiedPrice <= price);
     });
 
