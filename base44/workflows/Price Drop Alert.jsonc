@@ -1,0 +1,40 @@
+{
+  "name": "Price Drop Alert",
+  "description": "Emails buyers who saved a listing when its price drops",
+  "trigger": {
+    "config": {
+      "trigger_type": "entity",
+      "entity_name": "Product",
+      "events": [
+        "update"
+      ]
+    },
+    "condition": "${ .trigger.changed_fields | index(\"price\") != null }"
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "price_drop_alert",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "notify_buyers": {
+          "call": "invoke_backend_function",
+          "with": {
+            "function_name": "notifyPriceDrop",
+            "args": {
+              "product_id": "${ .trigger.entity_id }"
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "Email saved-item buyers",
+            "description": "Send a price drop alert for the listing"
+          }
+        }
+      }
+    ]
+  }
+}

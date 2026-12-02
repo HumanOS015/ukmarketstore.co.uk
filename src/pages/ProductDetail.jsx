@@ -488,7 +488,7 @@ export default function ProductDetail() {
               </Badge>
             }
             <button
-              onClick={() => toggle(product.id)}
+              onClick={() => toggle(product.id, product.price)}
               className="ml-auto flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-red-500 transition-colors">
               
               <Heart className={`w-4 h-4 ${isSaved(product.id) ? "fill-red-500 text-red-500" : ""}`} />

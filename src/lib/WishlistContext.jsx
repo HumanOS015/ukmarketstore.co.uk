@@ -26,7 +26,7 @@ export const WishlistProvider = ({ children }) => {
     }
   }, [user, loadWishlist]);
 
-  const toggle = useCallback(async (productId) => {
+  const toggle = useCallback(async (productId, price) => {
     if (!user) {
       base44.auth.redirectToLogin(window.location.pathname);
       return;
@@ -48,7 +48,12 @@ export const WishlistProvider = ({ children }) => {
         );
         if (items[0]) await base44.entities.Wishlist.delete(items[0].id);
       } else {
-        await base44.entities.Wishlist.create({ buyer_email: user.email, product_id: productId });
+        const savedPrice = Number(price);
+        await base44.entities.Wishlist.create({
+          buyer_email: user.email,
+          product_id: productId,
+          ...(Number.isFinite(savedPrice) ? { saved_price: savedPrice } : {}),
+        });
       }
     } catch (err) {
       // Revert on failure

@@ -10,6 +10,14 @@
       "type": "string",
       "description": "Buyer email"
     },
+    "saved_price": {
+      "type": "number",
+      "description": "Price of the listing at the moment the buyer saved it. Used as the baseline for price-drop alerts."
+    },
+    "notified_price": {
+      "type": "number",
+      "description": "Lowest price the buyer has already been emailed about, so the same drop is never sent twice."
+    },
     "description": {
       "type": "string",
       "maxLength": 1000,

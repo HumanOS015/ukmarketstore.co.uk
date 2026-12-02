@@ -1,0 +1,80 @@
+<mjml>
+  <mj-head>
+    <mj-title>Price drop: {{product_title}}</mj-title>
+    <mj-preview>Now {{new_price}}, down from {{old_price}}.</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="Inter, Arial, Helvetica, sans-serif" />
+      <mj-section background-color="#ffffff" padding="0 36px" />
+      <mj-column padding="0" />
+      <mj-text color="#060e1d" font-size="15px" line-height="1.6" padding="0" />
+      <mj-button background-color="#2463eb" color="#ffffff" border-radius="24px" font-size="15px" font-weight="700" inner-padding="15px 30px" padding="0" align="left" />
+      <mj-image padding="0" />
+      <mj-class name="h" font-family="Inter, Arial, Helvetica, sans-serif" font-weight="700" />
+      <mj-class name="label" font-size="11px" letter-spacing="2px" text-transform="uppercase" font-weight="700" color="#2463eb" />
+      <mj-class name="muted" color="#6a7181" />
+    </mj-attributes>
+    <mj-style>
+      @media (max-width:480px) { .hero-h div { font-size:30px !important; line-height:1.14 !important; } }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#fafafa" width="600px">
+    <mj-wrapper padding="28px 12px" background-color="#fafafa">
+      <mj-section background-color="#2463eb" padding="24px 36px" border-radius="24px 24px 0 0">
+        <mj-column>
+          <mj-image src="https://media.base44.com/images/public/69cdac0e3dd4898d79118860/62056e422_logo.png" alt="UKMarketstore.co.uk" width="40px" align="center" padding="0 0 12px" />
+          <mj-text align="center" font-size="12px" letter-spacing="4px" font-weight="700" text-transform="uppercase" color="#ffffff">UKMarketstore.co.uk</mj-text>
+        </mj-column>
+      </mj-section>
+
+      <mj-section padding="40px 36px 8px">
+        <mj-column>
+          <mj-text mj-class="label" padding="0 0 12px">Price drop alert</mj-text>
+          <mj-text mj-class="h" css-class="hero-h" font-size="34px" line-height="1.12" padding="0 0 14px">Good news, the price just dropped.</mj-text>
+          <mj-text mj-class="muted" font-size="16px">An item you saved is now cheaper. Saved items are not reserved, so it may sell at any time.</mj-text>
+        </mj-column>
+      </mj-section>
+
+      <mj-section padding="26px 36px 8px">
+        <mj-column background-color="#ffffff" border="1px solid #e5e7eb" border-radius="24px" padding="22px">
+          <mj-image src="{{product_image}}" alt="{{product_title}}" border-radius="16px" padding="0 0 18px" />
+          <mj-text mj-class="h" font-size="19px" line-height="1.35" padding="0 0 14px">{{product_title}}</mj-text>
+          <mj-table cellpadding="0" cellspacing="0" border="0" width="100%">
+            <tr>
+              <td style="padding:0;vertical-align:middle;">
+                <span style="font-family:Inter,Arial,sans-serif;font-size:14px;color:#6a7181;text-decoration:line-through;">{{old_price}}</span>
+                <span style="font-family:Inter,Arial,sans-serif;font-size:26px;font-weight:700;color:#060e1d;padding-left:10px;">{{new_price}}</span>
+              </td>
+              <td style="padding:0;vertical-align:middle;text-align:right;">
+                <span style="font-family:Inter,Arial,sans-serif;font-size:13px;font-weight:700;color:#15803d;background:#ecfdf3;border:1px solid #bbf7d0;border-radius:999px;padding:5px 12px;">{{saving_label}}</span>
+              </td>
+            </tr>
+          </mj-table>
+          <mj-text mj-class="muted" font-size="13px" padding="16px 0 0">Buyer protection included on every order.</mj-text>
+        </mj-column>
+      </mj-section>
+
+      <mj-section padding="22px 36px 34px">
+        <mj-column>
+          <mj-button href="{{product_url}}" align="left">View the listing</mj-button>
+        </mj-column>
+      </mj-section>
+
+      <mj-section padding="0 36px"><mj-column><mj-divider /></mj-column></mj-section>
+
+      <mj-section padding="26px 36px 10px">
+        <mj-column>
+          <mj-text mj-class="muted" font-size="13px" align="center">You are receiving this because you saved this item on UKMarketstore.co.uk.</mj-text>
+        </mj-column>
+      </mj-section>
+
+      <mj-section background-color="#2463eb" padding="26px 36px 30px" border-radius="0 0 24px 24px">
+        <mj-column>
+          <mj-text mj-class="h" align="center" font-size="17px" color="#ffffff" padding="0 0 10px">UKMarketstore.co.uk</mj-text>
+          <mj-text align="center" font-size="12px" color="#dbe6ff" padding="0">
+            <a href="{{unsubscribe_url}}" style="color:#dbe6ff;text-decoration:underline;">Unsubscribe from these alerts</a>
+          </mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

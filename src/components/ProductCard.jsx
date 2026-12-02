@@ -30,7 +30,7 @@ export default function ProductCard({ product }) {
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            toggle(product.id);
+            toggle(product.id, product.price);
           }}
           className="absolute top-2 right-2 w-8 h-8 rounded-full bg-card/80 backdrop-blur-md flex items-center justify-center transition-colors"
         >
