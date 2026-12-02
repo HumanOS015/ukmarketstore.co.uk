@@ -42,16 +42,26 @@ export default function SellerCard({ product, currentUser, onMessage, messaging 
     let active = true;
     (async () => {
       try {
-        const res = await base44.entities.Review.aggregate({
-          query: { seller_email: product.seller_email },
-          avg: "rating",
-        });
-        const row = res?.rows?.[0];
+        // Review.buyer_email is a private field, so this entity no longer supports
+        // aggregate queries. Read every page of reviews and average in code.
+        const all = [];
+        let cursor;
+        for (let page = 0; page < 20; page++) {
+          const res = await base44.entities.Review.filter(
+            { seller_email: product.seller_email },
+            { sort: "-created_date", limit: 200, cursor }
+          );
+          const items = Array.isArray(res) ? res : res?.items || [];
+          all.push(...items);
+          cursor = Array.isArray(res) ? null : res?.next_cursor;
+          if (!cursor || (res?.has_more === false)) break;
+        }
+        const count = all.length;
+        const avg = count
+          ? all.reduce((sum, r) => sum + Number(r.rating || 0), 0) / count
+          : 0;
         if (active) {
-          setRating({
-            avg: row?.avg_rating ? Math.round(row.avg_rating * 10) / 10 : 0,
-            count: row?.count || 0,
-          });
+          setRating({ avg: Math.round(avg * 10) / 10, count });
         }
       } catch {
         if (active) setRating({ avg: 0, count: 0 });

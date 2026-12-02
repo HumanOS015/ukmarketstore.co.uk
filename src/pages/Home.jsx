@@ -74,8 +74,7 @@ export default function Home() {
     const matchSearch =
     !search ||
     p.title?.toLowerCase().includes(search.toLowerCase()) ||
-    p.description?.toLowerCase().includes(search.toLowerCase()) ||
-    p.postcode?.toLowerCase().includes(search.toLowerCase());
+    p.description?.toLowerCase().includes(search.toLowerCase());
     const matchCategory =
     category === "All Categories" || p.category === category;
     return matchSearch && matchCategory;

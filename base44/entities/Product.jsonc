@@ -34,7 +34,21 @@
     },
     "postcode": {
       "type": "string",
-      "description": "UK postcode for item location"
+      "description": "UK postcode for item location. Private: only the seller who created the listing and app admins can read it.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "image_url": {
       "type": "string",

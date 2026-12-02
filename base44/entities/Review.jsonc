@@ -16,7 +16,21 @@
     },
     "buyer_email": {
       "type": "string",
-      "description": "Reviewer email"
+      "description": "Reviewer email. Private: only the reviewer who created the review and app admins can read it.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "rating": {
       "type": "number",
@@ -31,8 +45,8 @@
     },
     "description": {
       "type": "string",
-      "maxLength": 1000,
-      "description": "Optional additional notes about this review"
+      "description": "Optional additional notes about this review",
+      "maxLength": 1000
     }
   },
   "required": [
