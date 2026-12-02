@@ -66,8 +66,25 @@ export default async function(req) {
     }
 
     switch (event.type) {
-      case "checkout.session.completed": {
+      // checkout.session.completed can fire while the session is still unpaid
+      // (asynchronous payment methods); the confirmed payment arrives later as
+      // checkout.session.async_payment_succeeded. Both are handled here, and the
+      // guard below makes sure only a payment Stripe has confirmed can turn an
+      // order into a paid one, reduce stock, or start escrow.
+      case "checkout.session.completed":
+      case "checkout.session.async_payment_succeeded": {
         const session = event.data.object;
+
+        if (session.payment_status !== "paid") {
+          console.log("Ignoring checkout session without confirmed payment", session.id, session.payment_status);
+          return Response.json({ received: true, ignored: "payment_not_confirmed" });
+        }
+
+        // Base44's own merchant self-test charge is not a customer order.
+        if (session.metadata?.base44_test_checkout === "true") {
+          console.log("Ignoring Base44 self-test checkout session", session.id);
+          return Response.json({ received: true, ignored: "base44_test_checkout" });
+        }
 
         // Basket checkout: one session, multiple orders (one per line item).
         // Each order records its size/colour/quantity; stock is reduced per order

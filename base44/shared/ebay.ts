@@ -20,7 +20,7 @@ export function getEbayConfig(secrets) {
   const base = sandbox ? "https://api.sandbox.ebay.com" : "https://api.ebay.com";
   return {
     clientId, clientSecret, ruName, environment,
-    scopes: secrets.get("EBAY_SCOPES") || EBAY_SCOPES_DEFAULT,
+    scopes: EBAY_SCOPES_DEFAULT,
     authUrl: sandbox ? "https://auth.sandbox.ebay.com/oauth2/authorize" : "https://auth.ebay.com/oauth2/authorize",
     tokenUrl: `${base}/identity/v1/oauth2/token`,
     apiBase: base,
