@@ -13,62 +13,30 @@ export default function SellerCard({ product, currentUser, onMessage, messaging 
   const [verifiedSeller, setVerifiedSeller] = useState(false);
 
   useEffect(() => {
-    if (!product?.seller_email) {
-      setSellerProfileImage("");
-      return;
-    }
+    if (!product?.id) return;
     let active = true;
     (async () => {
       try {
+        // Seller identity, rating and badge come from a server-side lookup, because
+        // Product.seller_email is a private field and isn't returned to public visitors.
         const res = await base44.functions.invoke("getPublicSellerProfile", {
           productId: product.id,
         });
         if (active) {
           setSellerProfileImage(res?.data?.profileImage || "");
           setVerifiedSeller(res?.data?.verifiedSeller === true);
+          setRating({ avg: Number(res?.data?.avgRating) || 0, count: Number(res?.data?.reviewCount) || 0 });
         }
       } catch {
         if (active) {
           setSellerProfileImage("");
           setVerifiedSeller(false);
+          setRating({ avg: 0, count: 0 });
         }
       }
     })();
     return () => { active = false; };
-  }, [product?.id, product?.seller_email]);
-
-  useEffect(() => {
-    if (!product?.seller_email) return;
-    let active = true;
-    (async () => {
-      try {
-        // Review.buyer_email is a private field, so this entity no longer supports
-        // aggregate queries. Read every page of reviews and average in code.
-        const all = [];
-        let cursor;
-        for (let page = 0; page < 20; page++) {
-          const res = await base44.entities.Review.filter(
-            { seller_email: product.seller_email },
-            { sort: "-created_date", limit: 200, cursor }
-          );
-          const items = Array.isArray(res) ? res : res?.items || [];
-          all.push(...items);
-          cursor = Array.isArray(res) ? null : res?.next_cursor;
-          if (!cursor || (res?.has_more === false)) break;
-        }
-        const count = all.length;
-        const avg = count
-          ? all.reduce((sum, r) => sum + Number(r.rating || 0), 0) / count
-          : 0;
-        if (active) {
-          setRating({ avg: Math.round(avg * 10) / 10, count });
-        }
-      } catch {
-        if (active) setRating({ avg: 0, count: 0 });
-      }
-    })();
-    return () => { active = false; };
-  }, [product?.seller_email]);
+  }, [product?.id]);
 
   return (
     <div className="rounded-2xl border border-border bg-card p-4">
@@ -84,7 +52,7 @@ export default function SellerCard({ product, currentUser, onMessage, messaging 
               )}
             </div>
             <Link
-              to={`/seller/${product?.seller_email}`}
+              to={`/seller/${product?.created_by_id || product?.seller_email}`}
               className="font-semibold truncate hover:text-primary transition-colors"
             >
               {sellerName}

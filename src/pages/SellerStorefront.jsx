@@ -8,24 +8,54 @@ import { withTimeout } from "@/lib/withTimeout";
 import moment from "moment";
 
 export default function SellerStorefront() {
-  const { email } = useParams();
+  // The store link carries the seller's account id (or, for older links, their email).
+  const { email: sellerKey } = useParams();
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [reviews, setReviews] = useState([]);
   const [sellerProfile, setSellerProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { loadData(); }, [email]);
+  useEffect(() => { loadData(); }, [sellerKey]);
 
   const loadData = async () => {
     setLoading(true);
     try {
-      const [prodRes, revRes, profileRes] = await Promise.all([
-        withTimeout(base44.entities.Product.filter({ seller_email: email, status: "active" }, { sort: "-created_date", limit: 100 }), 15000, "Loading listings"),
-        base44.entities.Review.filter({ seller_email: email }, { sort: "-created_date", limit: 100 }).catch(() => []),
-        base44.functions.invoke("getPublicSellerProfile", { sellerEmail: email }).catch(() => null),
-      ]);
+      const isLegacyEmail = (sellerKey || "").includes("@");
+      const profileRes = await base44.functions.invoke(
+        "getPublicSellerProfile",
+        isLegacyEmail ? { sellerEmail: sellerKey } : { sellerId: sellerKey }
+      ).catch(() => null);
+      const profile = profileRes?.data || null;
+      const listingIdsForSeller = isLegacyEmail ? null : (profile?.listingIds || []);
+      const prodRes = isLegacyEmail
+        ? await withTimeout(
+            base44.entities.Product.filter(
+              { seller_email: sellerKey, status: "active" },
+              { sort: "-created_date", limit: 100 }
+            ),
+            15000,
+            "Loading listings"
+          )
+        : listingIdsForSeller.length
+          ? await withTimeout(
+              base44.entities.Product.filter(
+                { id: { $in: listingIdsForSeller } },
+                { sort: "-created_date", limit: 100 }
+              ),
+              15000,
+              "Loading listings"
+            )
+          : [];
       const prods = Array.isArray(prodRes) ? prodRes : (prodRes.items || []);
+      // Reviews are read through the seller's listings, so no seller email is needed.
+      const listingIds = prods.map((p) => p.id).filter(Boolean);
+      const revRes = listingIds.length
+        ? await base44.entities.Review.filter(
+            { product_id: { $in: listingIds } },
+            { sort: "-created_date", limit: 100 }
+          ).catch(() => [])
+        : [];
       const revs = Array.isArray(revRes) ? revRes : (revRes.items || []);
       setProducts(prods);
       setReviews(revs);

@@ -67,7 +67,21 @@
     },
     "seller_email": {
       "type": "string",
-      "description": "Seller email"
+      "description": "Seller email. Private: only the seller who created the listing and app admins can read it.",
+      "rls": {
+        "read": {
+          "$or": [
+            {
+              "created_by_id": "{{user.id}}"
+            },
+            {
+              "user_condition": {
+                "role": "admin"
+              }
+            }
+          ]
+        }
+      }
     },
     "seller_name": {
       "type": "string",

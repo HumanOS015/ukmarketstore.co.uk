@@ -8,13 +8,16 @@ export default async function(req) {
     const body = await req.json().catch(() => ({}));
     const productId = typeof body?.productId === "string" ? body.productId.trim() : "";
     const sellerEmail = typeof body?.sellerEmail === "string" ? body.sellerEmail.trim() : "";
-    if (!productId && !sellerEmail) return Response.json({}, { status: 400 });
+    const sellerId = typeof body?.sellerId === "string" ? body.sellerId.trim() : "";
+    if (!productId && !sellerEmail && !sellerId) return Response.json({}, { status: 400 });
 
     const svc = base44.asServiceRole;
     const listings = productId
       ? [await svc.entities.Product.get(productId).catch(() => null)]
       : await svc.entities.Product.filter(
-          { seller_email: sellerEmail, status: "active" },
+          sellerId
+            ? { created_by_id: sellerId, status: "active" }
+            : { seller_email: sellerEmail, status: "active" },
           "-created_date",
           1
         );
@@ -67,13 +70,42 @@ export default async function(req) {
       recentCompletedOrders.length >= 100 &&
       recentSalesTotal >= 1000;
 
+    const reviewResult = await svc.entities.Review.filter(
+      { seller_email: sellerEmailForMetrics },
+      "-created_date",
+      500
+    ).catch(() => []);
+    const reviewList = Array.isArray(reviewResult)
+      ? reviewResult
+      : Array.isArray(reviewResult?.items) ? reviewResult.items : [];
+    const reviewCount = reviewList.length;
+    const avgRating = reviewCount
+      ? Math.round((reviewList.reduce((sum, review) => sum + (Number(review?.rating) || 0), 0) / reviewCount) * 10) / 10
+      : 0;
+
     const profile = {
       verifiedSeller,
+      reviewCount,
+      avgRating,
       displayName: user?.display_name || "",
       profileImage: user?.profile_images?.[0] || "",
       memberSince: user?.created_date || "",
       sellerType: user?.seller_type === "business" ? "business" : "individual"
     };
+
+    // Storefront links carry the seller's account id, so return the ids of this seller's
+    // active listings (public data) rather than exposing their email address.
+    if (sellerId) {
+      const sellerListings = await svc.entities.Product.filter(
+        { seller_email: sellerEmailForMetrics, status: "active" },
+        "-created_date",
+        200
+      ).catch(() => []);
+      const sellerListingList = Array.isArray(sellerListings)
+        ? sellerListings
+        : Array.isArray(sellerListings?.items) ? sellerListings.items : [];
+      profile.listingIds = sellerListingList.map((item) => item?.id).filter(Boolean);
+    }
 
     if (profile.sellerType === "business") {
       profile.businessDetails = {

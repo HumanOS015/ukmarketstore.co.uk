@@ -211,34 +211,21 @@ export default function ProductDetail() {
   };
 
   const handleMessageSeller = async () => {
-    if (!product?.seller_email || product.seller_email === currentUser?.email) return;
+    if (product.seller_email && product.seller_email === currentUser?.email) return;
     if (!currentUser?.email) {
       base44.auth.redirectToLogin(window.location.href);
       return;
     }
     setMessaging(true);
     try {
-      const existing = await base44.entities.SellerConversation.filter({
-        product_id: product.id,
-        buyer_email: currentUser.email,
-        seller_email: product.seller_email
-      }, "-created_date", 1);
-      let conversation = existing?.[0];
-      if (!conversation) {
-        conversation = await base44.entities.SellerConversation.create({
-          product_id: product.id,
-          product_title: product.title,
-          product_image: product.image_url || "",
-          buyer_email: currentUser.email,
-          seller_email: product.seller_email,
-          unread_for_buyer: false,
-          unread_for_seller: false
-        });
-      }
-      navigate("/messages?conversation=" + conversation.id);
+      // The seller's email is private, so the conversation is opened by the server.
+      const res = await base44.functions.invoke("startSellerConversation", { productId: product.id });
+      const conversationId = res?.data?.conversationId;
+      if (!conversationId) throw new Error(res?.data?.error || "Could not open messages");
+      navigate("/messages?conversation=" + conversationId);
     } catch (err) {
       console.error("Failed to open seller conversation", err);
-      toast.error("Couldn't open messages. Please try again.");
+      toast.error(err?.data?.error || "Couldn't open messages. Please try again.");
     } finally {
       setMessaging(false);
     }
@@ -528,7 +515,7 @@ export default function ProductDetail() {
             </div>
           </div>
           <Link
-            to={`/seller/${product.seller_email}`}
+            to={`/seller/${product.created_by_id}`}
             className="text-xs font-medium text-primary hover:underline shrink-0">
             
             See other items →
