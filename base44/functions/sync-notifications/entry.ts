@@ -59,11 +59,14 @@ Deno.serve(async (req) => {
       }
     }
 
-    for (const notification of notifications) {
-      await base44.asServiceRole.entities.Notification.create(notification);
+    // Cap the number written per call so one account can't flood the database by
+    // repeatedly invoking this endpoint.
+    const batch = notifications.slice(0, 100);
+    if (batch.length) {
+      await base44.asServiceRole.entities.Notification.bulkCreate(batch);
     }
 
-    return Response.json({ success: true, created: notifications.length });
+    return Response.json({ success: true, created: batch.length });
   } catch (error) {
     console.error("sync-notifications failed", error);
     return Response.json({ error: error?.message || "Unable to sync notifications" }, { status: 500 });

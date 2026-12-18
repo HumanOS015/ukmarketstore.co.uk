@@ -40,7 +40,7 @@ export default function Account() {
   const handleDeleteAccount = async () => {
     setDeleting(true);
     try {
-      await base44.functions.invoke("deleteAccount", {});
+      await base44.functions.invoke("deleteAccount", { confirm: user?.email || "" });
       toast.success("Your account data has been removed");
       logout();
     } catch (err) {

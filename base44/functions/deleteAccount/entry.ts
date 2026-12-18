@@ -13,6 +13,14 @@ export default async function(req) {
     if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
     const email = user.email;
 
+    // Deletion is irreversible, so require the caller to echo back the signed-in email.
+    // A stray or accidental request can no longer wipe an account's data on its own.
+    const body = await req.json().catch(() => ({}));
+    const confirm = typeof body?.confirm === "string" ? body.confirm.trim().toLowerCase() : "";
+    if (!confirm || confirm !== String(email).toLowerCase()) {
+      return Response.json({ error: 'Please confirm by sending your account email' }, { status: 400 });
+    }
+
     const svc = base44.asServiceRole.entities;
 
     const listings = await svc.Product.updateMany(

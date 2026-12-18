@@ -15,6 +15,18 @@ export default async function(req) {
     const cfg = getEbayConfig(secrets);
     if (!cfg) return Response.json({ error: "eBay is not configured", configured: false }, { status: 503 });
 
+    // Only one pending authorisation per seller: clear any earlier unfinished attempt
+    // so repeated calls can't pile up token-store records. Active connections are
+    // never touched (only records still marked pending are removed).
+    const pending = await base44.asServiceRole.entities.EbayTokenStore.filter(
+      { seller_email: me.email, status: "pending" },
+      "-created_date",
+      50
+    ).catch(() => []);
+    for (const record of pending || []) {
+      await base44.asServiceRole.entities.EbayTokenStore.delete(record.id).catch(() => {});
+    }
+
     const state = crypto.randomUUID();
     await base44.asServiceRole.entities.EbayTokenStore.create({
       seller_email: me.email,

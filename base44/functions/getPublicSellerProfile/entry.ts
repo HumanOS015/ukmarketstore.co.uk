@@ -7,17 +7,17 @@ export default async function(req) {
     const base44 = createClientFromRequest(req);
     const body = await req.json().catch(() => ({}));
     const productId = typeof body?.productId === "string" ? body.productId.trim() : "";
-    const sellerEmail = typeof body?.sellerEmail === "string" ? body.sellerEmail.trim() : "";
     const sellerId = typeof body?.sellerId === "string" ? body.sellerId.trim() : "";
-    if (!productId && !sellerEmail && !sellerId) return Response.json({}, { status: 400 });
+    // A listing id or the seller's account id is required. Looking a seller up by email
+    // address is deliberately not supported, so this endpoint cannot be used to test
+    // whether any given email address belongs to a seller.
+    if (!productId && !sellerId) return Response.json({}, { status: 400 });
 
     const svc = base44.asServiceRole;
     const listings = productId
       ? [await svc.entities.Product.get(productId).catch(() => null)]
       : await svc.entities.Product.filter(
-          sellerId
-            ? { created_by_id: sellerId, status: "active" }
-            : { seller_email: sellerEmail, status: "active" },
+          { created_by_id: sellerId, status: "active" },
           "-created_date",
           1
         );

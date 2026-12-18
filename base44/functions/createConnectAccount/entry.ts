@@ -18,11 +18,42 @@ export default async function(req) {
     const appId = secrets.get("BASE44_APP_ID") || "";
     const stripeSecret = secrets.get("STRIPE_SECRET_KEY");
 
+    // Abuse guard: a signed-in account could otherwise create unlimited Stripe
+    // accounts — including by flipping business type repeatedly, which replaces the
+    // account each time. Cap how many accounts exist for this email.
+    const stripeHeaders = {
+      "Authorization": `Bearer ${stripeSecret}`,
+      "Stripe-Version": STRIPE_VERSION,
+    };
+    let accountBudget = null;
+    const withinAccountBudget = async () => {
+      if (accountBudget !== null) return accountBudget;
+      const listRes = await fetch(
+        `https://api.stripe.com/v1/accounts?limit=100&email=${encodeURIComponent(sellerEmail)}`,
+        { headers: stripeHeaders }
+      ).catch(() => null);
+      if (!listRes?.ok) {
+        // Never block a genuine seller because Stripe was momentarily unreachable.
+        accountBudget = true;
+        return true;
+      }
+      const list = await listRes.json().catch(() => null);
+      const count = Array.isArray(list?.data) ? list.data.length : 0;
+      accountBudget = count < 2;
+      return accountBudget;
+    };
+
     // Look up existing payout account record
     let payoutAccount = (await base44.asServiceRole.entities.PayoutAccount.filter({ seller_email: sellerEmail }))[0];
     let accountId = payoutAccount?.stripe_account_id;
 
     if (!accountId) {
+      if (!(await withinAccountBudget())) {
+        return Response.json(
+          { error: "This email has reached the limit for payout accounts. Please contact support." },
+          { status: 429 }
+        );
+      }
       // Create a new Stripe Express account
       const createParams = new URLSearchParams();
       createParams.append("type", "express");
@@ -82,6 +113,12 @@ export default async function(req) {
       !account.charges_enabled &&
       !account.payouts_enabled
     ) {
+      if (!(await withinAccountBudget())) {
+        return Response.json(
+          { error: "This email has reached the limit for payout accounts. Please contact support." },
+          { status: 429 }
+        );
+      }
       const replacementParams = new URLSearchParams({
         type: "express",
         email: sellerEmail,
