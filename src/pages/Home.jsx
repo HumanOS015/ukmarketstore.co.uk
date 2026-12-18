@@ -53,7 +53,7 @@ export default function Home() {
     setError(false);
     try {
       const res = await withTimeout(
-        base44.entities.Product.filter({ status: "active" }, { sort: "-created_date", limit: 100 }),
+        base44.entities.Product.filter({ status: { $in: ["active", "sold"] } }, { sort: "-created_date", limit: 100 }),
         15000,
         "Loading listings"
       );
